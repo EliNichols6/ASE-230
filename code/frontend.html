@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Grocery API Frontend</title>
+  <style>
+    body { font-family: Arial; margin: 2rem; }
+    h2 { margin-top: 2rem; }
+    form { margin-bottom: 1rem; }
+    label { display: inline-block; width: 80px; }
+    input, button { margin: 5px 0; }
+    pre { background: #f4f4f4; padding: 10px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <h1>Grocery API Frontend</h1>
+
+  <h2>Items</h2>
+  <form id="getItemsForm">
+    <button type="submit">Get All Items</button>
+  </form>
+
+  <form id="getItemForm">
+    <label>ID:</label><input type="number" id="getItemId">
+    <button type="submit">Get Item</button>
+  </form>
+
+  <form id="createItemForm">
+    <label>Name:</label><input type="text" id="createItemName">
+    <button type="submit">Create Item</button>
+  </form>
+
+  <form id="updateItemForm">
+    <label>ID:</label><input type="number" id="updateItemId">
+    <label>Name:</label><input type="text" id="updateItemName">
+    <button type="submit">Update Item</button>
+  </form>
+
+  <form id="deleteItemForm">
+    <label>ID:</label><input type="number" id="deleteItemId">
+    <button type="submit">Delete Item (Auth)</button>
+  </form>
+
+  <h2>Lists</h2>
+  <form id="getListsForm">
+    <button type="submit">Get All Lists</button>
+  </form>
+
+  <form id="getListForm">
+    <label>ID:</label><input type="number" id="getListId">
+    <button type="submit">Get List</button>
+  </form>
+
+  <form id="createListForm">
+  <label>Name:</label><input type="text" id="createListName">
+  <button type="submit">Create List</button>
+</form>
+
+
+  <form id="updateListForm">
+    <label>ID:</label><input type="number" id="updateListId">
+    <label>Name:</label><input type="text" id="updateListName">
+    <button type="submit">Update List</button>
+  </form>
+
+  <form id="deleteListForm">
+    <label>ID:</label><input type="number" id="deleteListId">
+    <button type="submit">Delete List (Auth)</button>
+  </form>
+
+  <h2>API Response</h2>
+  <pre id="response"></pre>
+
+  <script>
+    const API_BASE = "http://localhost:80";
+    const TOKEN = "mysecrettoken123";
+    const output = document.getElementById("response");
+
+    function showResponse(data) {
+      output.textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function apiRequest(url, method = "GET", body = null, auth = false) {
+      const options = { method, headers: { "Content-Type": "application/json" } };
+      if (body) options.body = JSON.stringify(body);
+      if (auth) options.headers["Authorization"] = "Bearer " + TOKEN;
+      const res = await fetch(API_BASE + url, options);
+      return res.json();
+    }
+
+    document.getElementById("getItemsForm").onsubmit = async e => {
+      e.preventDefault();
+      showResponse(await apiRequest("/items"));
+    };
+
+    document.getElementById("getItemForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("getItemId").value;
+      showResponse(await apiRequest("/items/" + id));
+    };
+
+    document.getElementById("createItemForm").onsubmit = async e => {
+      e.preventDefault();
+      const name = document.getElementById("createItemName").value;
+      showResponse(await apiRequest("/items", "POST", { name }));
+    };
+
+    document.getElementById("updateItemForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("updateItemId").value;
+      const name = document.getElementById("updateItemName").value;
+      showResponse(await apiRequest("/items/" + id, "PUT", { name }));
+    };
+
+    document.getElementById("deleteItemForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("deleteItemId").value;
+      showResponse(await apiRequest("/items/" + id, "DELETE", null, true));
+    };
+
+    document.getElementById("getListsForm").onsubmit = async e => {
+      e.preventDefault();
+      showResponse(await apiRequest("/lists"));
+    };
+
+    document.getElementById("getListForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("getListId").value;
+      showResponse(await apiRequest("/lists/" + id));
+    };
+    document.getElementById("createListForm").onsubmit = async e => {
+  e.preventDefault();
+  const name = document.getElementById("createListName").value;
+  showResponse(await apiRequest("/lists", "POST", { name }));
+};
+
+
+    document.getElementById("updateListForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("updateListId").value;
+      const name = document.getElementById("updateListName").value;
+      showResponse(await apiRequest("/lists/" + id, "PUT", { name }));
+    };
+
+    document.getElementById("deleteListForm").onsubmit = async e => {
+      e.preventDefault();
+      const id = document.getElementById("deleteListId").value;
+      showResponse(await apiRequest("/lists/" + id, "DELETE", null, true));
+    };
+  </script>
+</body>
+</html>
